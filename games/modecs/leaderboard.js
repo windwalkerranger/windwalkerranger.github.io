@@ -8,6 +8,10 @@
     if (!session?.access_token || !session?.refresh_token || !session?.user?.id) session = null;
     let authTask = null;
     let rows = [];
+    const pageSize = 10;
+    let currentPage = 0;
+    let hasNext = false;
+    let loadNumber = 0;
     let status = 0; // Idle, Loading, Ready, Unavailable, SetupRequired (see leaderboard.odin).
     let submissionStatus = 0; // Idle, Saving, Saved, Failed, SetupRequired.
     let runNumber = 0;
@@ -79,18 +83,31 @@
             name === name.trim() && /^[A-Za-z0-9 _-]+$/.test(name);
     }
 
-    async function load() {
-        if (status === 1) return;
+    async function load(page = currentPage) {
+        const thisLoad = ++loadNumber;
+        currentPage = Number.isSafeInteger(page) && page >= 0 ? page : 0;
         status = 1;
         rows = [];
+        hasNext = false;
+        const query = "/rest/v1/leaderboard?select=player_name,score,survived_seconds&order=score.desc,survived_seconds.desc,player_name.asc&limit=" + (pageSize + 1) + "&offset=";
         try {
-            const result = await request("/rest/v1/leaderboard?select=player_name,score,survived_seconds&order=score.desc,survived_seconds.desc,player_name.asc&limit=10");
+            let result = await request(query + currentPage * pageSize);
+            if (thisLoad !== loadNumber) return;
             if (!Array.isArray(result)) throw new Error("Invalid leaderboard response");
+            // A page can disappear if scores are removed while someone is browsing.
+            if (currentPage > 0 && result.length === 0) {
+                currentPage = 0;
+                result = await request(query + "0");
+                if (thisLoad !== loadNumber) return;
+                if (!Array.isArray(result)) throw new Error("Invalid leaderboard response");
+            }
+            // Fetch one extra row to detect the last page without a separate count query.
+            hasNext = result.length > pageSize;
             rows = result.filter(row => validName(row.player_name) && Number.isInteger(row.score) && row.score >= 0 &&
-                Number.isInteger(row.survived_seconds) && row.survived_seconds >= 0).slice(0, 10);
+                Number.isInteger(row.survived_seconds) && row.survived_seconds >= 0).slice(0, pageSize);
             status = 2;
         } catch (error) {
-            status = needsSetup(error) ? 4 : 3;
+            if (thisLoad === loadNumber) status = needsSetup(error) ? 4 : 3;
         }
     }
 
@@ -122,6 +139,8 @@
         load, submit,
         beginRun() { runNumber++; submissionStatus = 0; },
         get rows() { return rows; },
+        get page() { return currentPage; },
+        get hasNext() { return hasNext; },
         get status() { return status; },
         get submissionStatus() { return submissionStatus; }
     };
