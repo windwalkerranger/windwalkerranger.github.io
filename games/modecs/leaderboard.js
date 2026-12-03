@@ -10,6 +10,13 @@
     let rows = [];
     const pageSize = 10;
     let currentPage = 0;
+    const difficulties = ["hard", "normal"];
+    const metrics = ["score", "time", "kills"];
+    const orders = ["score.desc,survived_seconds.desc,enemies_killed.desc,player_name.asc",
+        "survived_seconds.desc,score.desc,enemies_killed.desc,player_name.asc",
+        "enemies_killed.desc,score.desc,survived_seconds.desc,player_name.asc"];
+    let currentDifficulty = 0;
+    let currentMetric = 0;
     let hasNext = false;
     let loadNumber = 0;
     let status = 0; // Idle, Loading, Ready, Unavailable, SetupRequired (see leaderboard.odin).
@@ -83,13 +90,17 @@
             name === name.trim() && /^[A-Za-z0-9 _-]+$/.test(name);
     }
 
-    async function load(page = currentPage) {
+    async function load(page = currentPage, difficulty = currentDifficulty, metric = currentMetric) {
         const thisLoad = ++loadNumber;
         currentPage = Number.isSafeInteger(page) && page >= 0 ? page : 0;
+        currentDifficulty = Number.isInteger(difficulty) && difficulties[difficulty] ? difficulty : 0;
+        currentMetric = Number.isInteger(metric) && metrics[metric] ? metric : 0;
         status = 1;
         rows = [];
         hasNext = false;
-        const query = "/rest/v1/leaderboard?select=player_name,score,survived_seconds&order=score.desc,survived_seconds.desc,player_name.asc&limit=" + (pageSize + 1) + "&offset=";
+        const query = "/rest/v1/leaderboard_entries?select=player_name,score,survived_seconds,enemies_killed&difficulty=eq." +
+            difficulties[currentDifficulty] + "&metric=eq." + metrics[currentMetric] + "&order=" + orders[currentMetric] +
+            "&limit=" + (pageSize + 1) + "&offset=";
         try {
             let result = await request(query + currentPage * pageSize);
             if (thisLoad !== loadNumber) return;
@@ -104,28 +115,31 @@
             // Fetch one extra row to detect the last page without a separate count query.
             hasNext = result.length > pageSize;
             rows = result.filter(row => validName(row.player_name) && Number.isInteger(row.score) && row.score >= 0 &&
-                Number.isInteger(row.survived_seconds) && row.survived_seconds >= 0).slice(0, pageSize);
+                Number.isInteger(row.survived_seconds) && row.survived_seconds >= 0 &&
+                Number.isInteger(row.enemies_killed) && row.enemies_killed >= 0).slice(0, pageSize);
             status = 2;
         } catch (error) {
             if (thisLoad === loadNumber) status = needsSetup(error) ? 4 : 3;
         }
     }
 
-    async function submit(name, score, seconds) {
+    async function submit(name, score, seconds, kills = 0, difficulty = 0) {
         const thisRun = runNumber;
         submissionStatus = 1;
         try {
-            if (!validName(name) || !Number.isInteger(score) || score < 0 || !Number.isInteger(seconds) || seconds < 0) {
+            if (!validName(name) || !Number.isInteger(score) || score < 0 || !Number.isInteger(seconds) || seconds < 0 ||
+                !Number.isInteger(kills) || kills < 0 || !Number.isInteger(difficulty) || !difficulties[difficulty]) {
                 throw new Error("Invalid run result");
             }
-            const body = JSON.stringify({ p_player_name: name, p_score: score, p_survived_seconds: seconds });
+            const body = JSON.stringify({ p_player_name: name, p_score: score, p_survived_seconds: seconds,
+                p_enemies_killed: kills, p_difficulty: difficulties[difficulty] });
             let player = await getSession();
             try {
-                await request("/rest/v1/rpc/submit_score", { method: "POST", body }, player.access_token);
+                await request("/rest/v1/rpc/submit_run_result", { method: "POST", body }, player.access_token);
             } catch (error) {
                 if (error.status !== 401) throw error;
                 player = await getSession(true);
-                await request("/rest/v1/rpc/submit_score", { method: "POST", body }, player.access_token);
+                await request("/rest/v1/rpc/submit_run_result", { method: "POST", body }, player.access_token);
             }
             if (thisRun === runNumber) submissionStatus = 2;
             return true;
