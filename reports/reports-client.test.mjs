@@ -5,6 +5,18 @@ const user={access_token:"admin-token",refresh_token:"refresh-token",expires_in:
 function reply(data,status=200,range="0-24/90"){return{ok:status>=200&&status<300,status,text:async()=>JSON.stringify(data),headers:{get:name=>name==="content-range"?range:null}};}
 function storage(){const data=new Map();return{data,getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};}
 function client(fetch,saved=storage()){return new ReportsClient({url:"https://example.supabase.co",key:"public-key",fetch,storage:saved});}
+test("browser fetch keeps its required global receiver during sign-in",async()=>{
+    const originalFetch=globalThis.fetch;
+    try{
+        globalThis.fetch=async function(url){
+            assert.equal(this,globalThis,"Browser fetch must not receive ReportsClient as its receiver");
+            return reply(url.includes("grant_type=password")?user:true);
+        };
+        const api=new ReportsClient({url:"https://example.supabase.co",key:"public-key",storage:storage()});
+        await api.signIn("owner@example.com","test-only");
+        assert.equal(api.session.user.id,"admin-id");
+    }finally{globalThis.fetch=originalFetch;}
+});
 test("only the allowlisted account retains a dashboard session, separate from the game",async()=>{
     const saved=storage();
     const api=client(async(url,options)=>{

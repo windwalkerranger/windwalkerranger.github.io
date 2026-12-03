@@ -3,7 +3,7 @@ const SESSION_KEY = "modecs.reportAdminSession";
 
 export class ReportsClient {
     constructor({ url, key, fetch: fetcher = globalThis.fetch, storage = globalThis.sessionStorage, now = () => Date.now() }) {
-        this.url = url; this.key = key; this.fetcher = fetcher; this.storage = storage; this.now = now;
+        this.url = url; this.key = key; this.fetcher = fetcher.bind(globalThis); this.storage = storage; this.now = now;
         this.session = null; this.refreshTask = null; this.generation = 0;
         try { this.session = JSON.parse(storage?.getItem(SESSION_KEY)); } catch (_) {}
         if (!this.session?.access_token || !this.session?.refresh_token) this.clearSession();
