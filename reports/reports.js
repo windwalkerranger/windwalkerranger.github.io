@@ -1,0 +1,73 @@
+import { ReportsClient, PAGE_SIZE, reportStatus, duration, humanize } from "./reports-client.js";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+const client=new ReportsClient({url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY});
+const $=id=>document.getElementById(id);
+const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"—";
+let page=0,hasNext=false,loadNumber=0,rows=[],playerFilter=null;
+const groups=[
+    ["outburst","Outburst",[["outburst_size","Size"],["outburst_buildup","Buildup"]]],
+    ["shelter","Shelter",[["shelter_size","Size"],["shelter_twin","Twin"]]],
+    ["magnate","Magnate",[["magnetic","Magnetic"],["opportunist","Opportunist"]]],
+    ["focus","Focus",[["stretch","Stretch"],["attention","Attention"]]],
+    ["tether","Tether",[["liberation","Liberation"],["enrichment","Enrichment"]]],
+    ["still_water","Still Water",[["run_deep","Run Deep"],["bureaucracy","Bureaucracy"]]]
+];
+function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
+function setLoggedIn(yes){$("login").hidden=yes;$("dashboard").hidden=!yes;$("account").hidden=!yes;if(yes)$("account-name").textContent=client.session.user.email;}
+function clearRows(){rows=[];$("runs").replaceChildren();$("result-count").textContent="";$("empty").hidden=true;$("details").close();$("detail-facts").replaceChildren();$("detail-skills").replaceChildren();}
+function busy(yes){$("refresh").disabled=yes;$("previous").disabled=yes||page===0;$("next").disabled=yes||!hasNext;}
+function showDetails(run){
+    $("detail-title").textContent=run.player_name+" · "+reportStatus(run);
+    const facts=$("detail-facts");facts.replaceChildren();
+    for(const [label,value] of [["Player ID",run.user_id],["Run ID",run.id],["Started",date(run.started_at)],["Finished",date(run.ended_at)],["Last check-in",date(run.updated_at)],["Version",run.game_version],["Difficulty",humanize(run.difficulty)],["Reached","World "+run.world+", wave "+run.wave],["Time survived",duration(run.survived_seconds)],["Score",run.score],["Enemies killed",run.enemies_killed],["Lives remaining",run.lives],["Cause of death",run.death_cause?humanize(run.death_cause):"—"]]){facts.append(text("dt",label),text("dd",String(value)));}
+    const skills=$("detail-skills");skills.replaceChildren();
+    for(const [base,name,upgrades] of groups){
+        if(!run.skills?.[base])continue;
+        const card=text("section","","skill");card.append(text("h4",name));
+        const ranks=upgrades.filter(([key])=>run.skills[key]>0).map(([key,label])=>label+" "+(["","I","II"][run.skills[key]]||run.skills[key]));
+        card.append(text("p",ranks.length?ranks.join(" · "):"Base power"));skills.append(card);
+    }
+    if(!skills.children.length)skills.append(text("p","No skills unlocked yet.","muted"));
+    $("details").showModal();
+}
+function render(){
+    const table=$("runs");table.replaceChildren();
+    for(const run of rows){
+        const row=document.createElement("tr");row.append(text("td",date(run.started_at)));
+        const player=document.createElement("td"),link=text("button",run.player_name,"player-link");
+        link.type="button";link.addEventListener("click",()=>{playerFilter={id:run.user_id,name:run.player_name};load(0);});
+        player.append(link,text("span",run.user_id.slice(0,8),"player-id"));row.append(player);
+        row.append(text("td",humanize(run.difficulty)),text("td",run.world+" / "+run.wave));
+        const status=reportStatus(run),cell=document.createElement("td");cell.append(text("span",status,"badge "+status.toLowerCase().replaceAll(" ","-")));row.append(cell);
+        for(const value of [duration(run.survived_seconds),run.score,run.enemies_killed,run.death_cause?humanize(run.death_cause):"—"])row.append(text("td",String(value)));
+        const action=document.createElement("td"),button=text("button","View","quiet row-details");button.type="button";button.addEventListener("click",()=>showDetails(run));action.append(button);row.append(action);table.append(row);
+    }
+    $("empty").hidden=rows.length!==0;$("page").textContent="Page "+(page+1);
+    $("player-filter").hidden=!playerFilter;$("player-filter").textContent=playerFilter?"Player: "+playerFilter.name+" ×":"";
+}
+async function load(requestedPage=page){
+    const ticket=++loadNumber;busy(true);$("report-message").textContent="Loading reports…";
+    const filters=Object.fromEntries(new FormData($("filters")));if(playerFilter)filters.playerId=playerFilter.id;
+    try{
+        const result=await client.listRuns(filters,requestedPage);if(ticket!==loadNumber)return;
+        rows=result.rows;page=result.page;hasNext=result.hasNext;render();
+        $("result-count").textContent=rows.length?(page*PAGE_SIZE+1)+"–"+(page*PAGE_SIZE+rows.length)+(result.total!==null?" of "+result.total+" runs":" runs"):"0 runs";
+        $("report-message").textContent="";
+    }catch(error){if(ticket!==loadNumber)return;clearRows();$("report-message").textContent=error.message;if(!client.session){setLoggedIn(false);$("login-message").textContent=error.message;}}
+    finally{if(ticket===loadNumber)busy(false);}
+}
+$("login-form").addEventListener("submit",async event=>{
+    event.preventDefault();$("sign-in").disabled=true;$("login-message").textContent="Signing in…";
+    try{await client.signIn($("email").value,$("password").value);$("password").value="";setLoggedIn(true);$("login-message").textContent="";await load(0);}
+    catch(error){$("login-message").textContent=error.message;}
+    finally{$("sign-in").disabled=false;}
+});
+$("sign-out").addEventListener("click",async()=>{loadNumber++;clearRows();setLoggedIn(false);$("login-message").textContent="";await client.signOut();});
+$("filters").addEventListener("submit",event=>{event.preventDefault();load(0);});
+$("clear").addEventListener("click",()=>{$("filters").reset();playerFilter=null;load(0);});
+$("player-filter").addEventListener("click",()=>{playerFilter=null;load(0);});
+$("refresh").addEventListener("click",()=>load());
+$("previous").addEventListener("click",()=>{if(page>0)load(page-1);});
+$("next").addEventListener("click",()=>{if(hasNext)load(page+1);});
+$("close-details").addEventListener("click",()=>$("details").close());
+(async()=>{try{if(await client.restore()){setLoggedIn(true);await load(0);}}catch(error){$("login-message").textContent=error.message;}})();

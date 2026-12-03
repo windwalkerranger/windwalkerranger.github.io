@@ -22,6 +22,66 @@
     let status = 0; // Idle, Loading, Ready, Unavailable, SetupRequired (see leaderboard.odin).
     let submissionStatus = 0; // Idle, Saving, Saved, Failed, SetupRequired.
     let runNumber = 0;
+    let reportRun = null;
+    const pendingReports = new Set();
+
+    function newReportRun() {
+        const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() :
+            "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+                const n = Math.floor(Math.random() * 16);
+                return (c === "x" ? n : (n & 3) | 8).toString(16);
+            });
+        return { id, sequence: 0, pending: null, task: null, closed: false };
+    }
+
+    function flushReport(state) {
+        if (state.task) return state.task;
+        let failed = false;
+        state.task = (async function () {
+            while (state.pending) {
+                const payload = state.pending;
+                state.pending = null;
+                try {
+                    let player = await getSession();
+                    const options = { method: "POST", body: JSON.stringify(payload), keepalive: true };
+                    try { await request("/rest/v1/rpc/record_game_run", options, player.access_token); }
+                    catch (error) {
+                        if (error.status !== 401) throw error;
+                        player = await getSession(true);
+                        await request("/rest/v1/rpc/record_game_run", options, player.access_token);
+                    }
+                } catch (_) {
+                    // A newer checkpoint or final result takes priority over a failed old one.
+                    if (state.pending) continue;
+                    state.pending = payload;
+                    failed = true;
+                    break;
+                }
+            }
+            return !failed;
+        })().finally(() => {
+            state.task = null;
+            if (!state.pending) pendingReports.delete(state);
+            else if (!failed) flushReport(state);
+        });
+        return state.task;
+    }
+
+    function recordReport(snapshot) {
+        if (!snapshot || !validName(snapshot.player_name) || !["normal", "hard"].includes(snapshot.difficulty) ||
+            !["playing", "died", "victory", "quit"].includes(snapshot.status) || snapshot.world < 1 || snapshot.wave < 1) {
+            return Promise.resolve(false);
+        }
+        if (!reportRun) reportRun = newReportRun();
+        if (reportRun.closed) return Promise.resolve(false);
+        const copy = JSON.parse(JSON.stringify(snapshot));
+        reportRun.pending = { p_run_id: reportRun.id, p_sequence: ++reportRun.sequence, p_snapshot: copy };
+        reportRun.closed = snapshot.status !== "playing";
+        pendingReports.add(reportRun);
+        return flushReport(reportRun);
+    }
+
+    window.addEventListener?.("online", () => { for (const state of pendingReports) flushReport(state); });
 
     async function request(path, options = {}, accessToken) {
         const controller = new AbortController();
@@ -150,8 +210,12 @@
     }
 
     window.modecsLeaderboard = {
-        load, submit,
-        beginRun() { runNumber++; submissionStatus = 0; },
+        load, submit, recordReport,
+        beginRun() {
+            runNumber++; submissionStatus = 0;
+            for (const state of pendingReports) flushReport(state);
+            reportRun = newReportRun();
+        },
         get rows() { return rows; },
         get page() { return currentPage; },
         get hasNext() { return hasNext; },

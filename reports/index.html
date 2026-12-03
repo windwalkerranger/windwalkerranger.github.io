@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://gtdpxlxjpbhsjappnpbq.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Run Reports · YOU ARE SPECIAL</title>
+  <link rel="stylesheet" href="reports.css"><script type="module" src="reports.js"></script>
+</head>
+<body>
+  <header class="masthead"><div><p class="eyebrow">YOU ARE SPECIAL</p><h1>Run reports</h1></div><div id="account" hidden><span id="account-name"></span><button id="sign-out" class="quiet">Sign out</button></div></header>
+  <main>
+    <section id="login" class="login-card">
+      <p class="eyebrow">OWNER ACCESS</p><h2>A closer look at every run.</h2><p class="muted">Sign in with your authorized report account.</p>
+      <form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button id="sign-in" type="submit">Sign in</button></form>
+      <p id="login-message" role="status" class="message"></p><a class="back-link" href="../index.html">Back to portfolio</a>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="section-heading"><div><p class="eyebrow">PRIVATE PLAY HISTORY</p><h2>Recent runs</h2></div><button id="refresh" class="quiet">Refresh</button></div>
+      <form id="filters" class="filters">
+        <label>From<input name="from" type="date"></label><label>Through<input name="to" type="date"></label>
+        <label>Difficulty<select name="difficulty"><option value="">Normal + Hard</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+        <label>Result<select name="status"><option value="">All results</option><option value="died">Died</option><option value="victory">Victory</option><option value="quit">Quit</option><option value="playing">Open runs</option><option value="unfinished">Unfinished</option></select></label>
+        <label>World<select name="world"><option value="">All worlds</option><option value="1">World 1</option><option value="2">World 2</option><option value="3">World 3</option></select></label>
+        <label>Wave<input name="wave" type="number" min="1" max="9999" placeholder="Any wave"></label>
+        <label>Version<input name="version" placeholder="All versions" maxlength="32"></label><label>Player name<input name="name" placeholder="Any player" maxlength="20"></label>
+        <div class="filter-actions"><button type="submit">Apply filters</button><button type="button" id="clear" class="quiet">Clear</button></div>
+      </form>
+      <div class="table-meta"><span id="result-count" aria-live="polite"></span><button id="player-filter" class="quiet" hidden></button><span class="muted">Times shown in your local timezone</span></div>
+      <p id="report-message" class="message" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>Started</th><th>Player</th><th>Difficulty</th><th>World / wave</th><th>Result</th><th>Time</th><th>Score</th><th>Kills</th><th>Cause of death</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="runs"></tbody></table><p id="empty" class="empty" hidden>No runs match these filters.</p></div>
+      <div class="pagination"><button id="previous" class="quiet">Previous</button><span id="page">Page 1</span><button id="next" class="quiet">Next</button></div>
+      <p class="footnote">An unfinished run has not checked in for two minutes. It may be a closed tab or a paused connection; it is not recorded as a death. Player identities are browser-based.</p>
+    </section>
+  </main>
+  <dialog id="details"><div class="dialog-heading"><div><p class="eyebrow">RUN DETAILS</p><h2 id="detail-title"></h2></div><button id="close-details" class="quiet">Close</button></div><dl id="detail-facts"></dl><h3>Skills &amp; upgrades</h3><div id="detail-skills" class="skill-grid"></div></dialog>
+</body>
+</html>
