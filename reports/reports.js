@@ -10,7 +10,8 @@ const groups=[
     ["magnate","Magnate",[["magnetic","Magnetic"],["opportunist","Opportunist"]]],
     ["focus","Focus",[["stretch","Stretch"],["attention","Attention"]]],
     ["tether","Tether",[["liberation","Liberation"],["enrichment","Enrichment"]]],
-    ["still_water","Still Water",[["run_deep","Run Deep"],["bureaucracy","Bureaucracy"]]]
+    ["still_water","Still Water",[["run_deep","Run Deep"],["bureaucracy","Bureaucracy"]]],
+    ["tunnel_vision","Tunnel Vision",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]]
 ];
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
 function setLoggedIn(yes){$("login").hidden=yes;$("dashboard").hidden=!yes;$("account").hidden=!yes;if(yes)$("account-name").textContent=client.session.user.email;}
