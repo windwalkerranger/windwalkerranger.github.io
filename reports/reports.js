@@ -1,5 +1,6 @@
 import { ReportsClient, PAGE_SIZE, reportStatus, duration, humanize } from "./reports-client.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+import { foodDistribution, killDistribution } from "./run-distributions.js";
 const client=new ReportsClient({url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY});
 const $=id=>document.getElementById(id);
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -15,10 +16,25 @@ const groups=[
 ];
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
 function setLoggedIn(yes){$("login").hidden=yes;$("dashboard").hidden=!yes;$("account").hidden=!yes;if(yes)$("account-name").textContent=client.session.user.email;}
-function clearRows(){rows=[];$("runs").replaceChildren();$("result-count").textContent="";$("empty").hidden=true;$("details").close();$("detail-facts").replaceChildren();$("detail-skills").replaceChildren();}
+function clearRows(){rows=[];$("runs").replaceChildren();$("result-count").textContent="";$("empty").hidden=true;$("details").close();$("detail-facts").replaceChildren();$("detail-skills").replaceChildren();$("detail-food-sources").replaceChildren();$("detail-kill-sources").replaceChildren();$("detail-captures").textContent="";}
+function renderDistribution(id,items,emptyText){
+    const target=$(id);target.replaceChildren();
+    if(items===null){target.append(text("p","Source breakdown was not recorded for this older run.","muted"));return;}
+    if(!items.length){target.append(text("p",emptyText,"muted"));return;}
+    for(const item of items){
+        const row=text("div","","distribution-row"),label=text("div","","distribution-label");
+        label.append(text("span",item.label),text("span",item.count+" · "+item.percent.toFixed(1)+"%"));
+        const track=text("div","","distribution-track"),fill=text("span","");fill.style.width=item.percent+"%";
+        track.append(fill);row.append(label,track);target.append(row);
+    }
+}
 function busy(yes){$("refresh").disabled=yes;$("previous").disabled=yes||page===0;$("next").disabled=yes||!hasNext;}
 function showDetails(run){
     $("detail-title").textContent=run.player_name+" · "+reportStatus(run);
+    renderDistribution("detail-food-sources",foodDistribution(run),"No food collected.");
+    renderDistribution("detail-kill-sources",killDistribution(run),"No enemies killed.");
+    $("detail-captures").textContent=Number.isSafeInteger(run.black_hole_captures)?
+        "Black Hole captures: "+run.black_hole_captures+". Captures are conversions, counted separately from kills.":"";
     const facts=$("detail-facts");facts.replaceChildren();
     for(const [label,value] of [["Player ID",run.user_id],["Run ID",run.id],["Started",date(run.started_at)],["Finished",date(run.ended_at)],["Last check-in",date(run.updated_at)],["Version",run.game_version],["Difficulty",humanize(run.difficulty)],["Reached","World "+run.world+", wave "+run.wave],["Time survived",duration(run.survived_seconds)],["Score",run.score],["Enemies killed",run.enemies_killed],["Lives remaining",run.lives],["Cause of death",run.death_cause?humanize(run.death_cause):"—"]]){facts.append(text("dt",label),text("dd",String(value)));}
     const skills=$("detail-skills");skills.replaceChildren();

@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {foodDistribution,killDistribution} from "./run-distributions.js";
+
+test("older reports have unknown breakdowns, while tracked empty runs have known zero totals",()=>{
+    assert.equal(foodDistribution({score:50}),null);
+    assert.equal(killDistribution({enemies_killed:100,kill_sources:null}),null);
+    assert.deepEqual(foodDistribution({score:0,food_sources:{normal:0}}),[]);
+});
+test("food and kill distributions show counts, percentages, ability names and unattributed totals",()=>{
+    const food=foodDistribution({score:10,food_sources:{normal:5,harvest:3,tether:2}});
+    assert.deepEqual(food.map(row=>[row.label,row.count,row.percent]),[["Normal food",5,50],["Harvest",3,30],["Tether",2,20]]);
+    const kills=killDistribution({enemies_killed:10,kill_sources:{black_hole_projectile:4,tether_lightning:3}});
+    assert.deepEqual(kills.map(row=>[row.key,row.count]),[["black_hole_projectile",4],["tether_lightning",3],["unattributed",3]]);
+    assert.equal(kills[0].label,"Black Hole: released projectiles");
+});
