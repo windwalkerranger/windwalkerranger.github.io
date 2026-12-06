@@ -12,7 +12,8 @@ const groups=[
     ["focus","Focus",[["stretch","Stretch"],["attention","Attention"]]],
     ["tether","Tether",[["liberation","Liberation"],["plans_within_plans","Plans Within Plans"],["enrichment","Enrichment"]]],
     ["still_water","Still Water",[["run_deep","Run Deep"],["bureaucracy","Bureaucracy"]]],
-    ["tunnel_vision","Tunnel Vision",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]]
+    ["tunnel_vision","Tunnel Vision",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]],
+    ["quality_of_life","Quality of Life",[["socially_dominant","Socially Dominant"],["positive_discrimination","Positive Discrimination"],["no_pressure","No Pressure"],["legal_consultants","Legal Consultants"]]]
 ];
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
 function setLoggedIn(yes){$("login").hidden=yes;$("dashboard").hidden=!yes;$("account").hidden=!yes;if(yes)$("account-name").textContent=client.session.user.email;}
