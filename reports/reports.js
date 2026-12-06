@@ -35,7 +35,8 @@ function showDetails(run){
     renderDistribution("detail-food-sources",foodDistribution(run),"No food collected.");
     renderDistribution("detail-kill-sources",killDistribution(run),"No enemies killed.");
     $("detail-captures").textContent=Number.isSafeInteger(run.black_hole_captures)?
-        "Black Hole captures: "+run.black_hole_captures+". Captures are conversions, counted separately from kills.":"";
+        "Black Hole captures: "+run.black_hole_captures+(run.kill_sources?.black_hole_capture!==undefined?
+            ". Included in total kills.":". Not yet included in this older report's kills."):"";
     const facts=$("detail-facts");facts.replaceChildren();
     for(const [label,value] of [["Player ID",run.user_id],["Run ID",run.id],["Started",date(run.started_at)],["Finished",date(run.ended_at)],["Last check-in",date(run.updated_at)],["Version",run.game_version],["Difficulty",humanize(run.difficulty)],["Reached","World "+run.world+", wave "+run.wave],["Time survived",duration(run.survived_seconds)],["Score",run.score],["Enemies killed",run.enemies_killed],["Lives remaining",run.lives],["Cause of death",run.death_cause?humanize(run.death_cause):"—"]]){facts.append(text("dt",label),text("dd",String(value)));}
     const skills=$("detail-skills");skills.replaceChildren();

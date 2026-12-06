@@ -14,3 +14,10 @@ test("food and kill distributions show counts, percentages, ability names and un
     assert.deepEqual(kills.map(row=>[row.key,row.count]),[["black_hole_projectile",4],["tether_lightning",3],["unattributed",3]]);
     assert.equal(kills[0].label,"Black Hole: released projectiles");
 });
+test("Black Hole captures appear as kills without being added again to the recorded total",()=>{
+    const kills=killDistribution({enemies_killed:10,black_hole_captures:4,
+        kill_sources:{black_hole_capture:4,outburst:6}});
+    assert.equal(kills.reduce((sum,row)=>sum+row.count,0),10);
+    const captures=kills.find(row=>row.key==="black_hole_capture");
+    assert.equal(captures.label,"Black Hole: captures");assert.equal(captures.percent,40);
+});

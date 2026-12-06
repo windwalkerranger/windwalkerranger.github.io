@@ -4,7 +4,8 @@ const foodLabels = {
 };
 const killLabels = {
     outburst:"Outburst",tether_lightning:"Tether lightning",black_hole_projectile:"Black Hole: released projectiles",
-    black_hole_decay:"Black Hole: hazard decay",shield:"Shield",life_loss_blast:"Life-loss blast",other:"Other kills"
+    black_hole_decay:"Black Hole: hazard decay",black_hole_capture:"Black Hole: captures",
+    shield:"Shield",life_loss_blast:"Life-loss blast",other:"Other kills"
 };
 
 function distribution(counts,total,labels) {
