@@ -43,8 +43,21 @@
             host.visualViewport?.addEventListener("scroll", () => this.position());
         }
         sync() {
-            const state = this.getExports()?.WebNameEditorState?.() || 0;
-            this.trigger.hidden = state !== 1;
+            const game = this.getExports();
+            const state = game?.WebNameEditorState?.() || 0;
+            const count = game?.WebNameCellPointCount?.() || 0;
+            const pointer = game?.WebNameCellPoints?.() || 0;
+            this.trigger.hidden = state !== 1 || !pointer || count < 3;
+            if (!this.trigger.hidden) {
+                const points = new Float32Array(game.memory.buffer, pointer, count * 2);
+                const vertices = [];
+                for (let i = 0; i < count; i++) {
+                    vertices.push((points[i * 2] / 1200 * 100).toFixed(3) + "% " +
+                        (points[i * 2 + 1] / 720 * 100).toFixed(3) + "%");
+                }
+                const polygon = "polygon(" + vertices.join(",") + ")";
+                if (this.trigger.style.clipPath !== polygon) this.trigger.style.clipPath = polygon;
+            }
             if (state === 2 && this.editor.hidden) this.open(false);
             else if (state !== 2 && !this.editor.hidden) this.close(false);
         }
