@@ -6,6 +6,8 @@ const $=id=>document.getElementById(id);
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"—";
 let page=0,hasNext=false,loadNumber=0,rows=[],playerFilter=null;
 const groups=[
+    ["survivalist","Survivalist",[["sixth_sense","Sixth Sense"],["paranoia","Paranoia"]]],
+    ["revenge","Revenge",[["cold_dish_of_revenge","Take It Too Far"],["simmering_anger","Simmering Anger"],["chain_reaction","Collateral (legacy)"]]],
     ["outburst","Outburst",[["outburst_size","Size"],["outburst_buildup","Buildup"]]],
     ["shelter","Shelter",[["shelter_size","Size"],["shelter_twin","Twin"]]],
     ["magnate","Magnate",[["magnetic","Magnetic"],["opportunist","Opportunist"]]],
@@ -40,10 +42,11 @@ function showDetails(run){
     const facts=$("detail-facts");facts.replaceChildren();
     for(const [label,value] of [["Player ID",run.user_id],["Run ID",run.id],["Started",date(run.started_at)],["Finished",date(run.ended_at)],["Last check-in",date(run.updated_at)],["Version",run.game_version],["Difficulty",humanize(run.difficulty)],["Reached","World "+run.world+", wave "+run.wave],["Time survived",duration(run.survived_seconds)],["Score",run.score],["Enemies killed",run.enemies_killed],["Lives remaining",run.lives],["Cause of death",run.death_cause?humanize(run.death_cause):"—"]]){facts.append(text("dt",label),text("dd",String(value)));}
     const skills=$("detail-skills");skills.replaceChildren();
+    const build={...run.skills,revenge:run.skills?.revenge??run.skills?.critical_mass??0};
     for(const [base,name,upgrades] of groups){
-        if(!run.skills?.[base])continue;
+        if(!build[base])continue;
         const card=text("section","","skill");card.append(text("h4",name));
-        const ranks=upgrades.filter(([key])=>run.skills[key]>0).map(([key,label])=>label+" "+(["","I","II"][run.skills[key]]||run.skills[key]));
+        const ranks=upgrades.filter(([key])=>build[key]>0).map(([key,label])=>label+" "+(["","I","II"][build[key]]||build[key]));
         card.append(text("p",ranks.length?ranks.join(" · "):"Base power"));skills.append(card);
     }
     if(!skills.children.length)skills.append(text("p","No skills unlocked yet.","muted"));

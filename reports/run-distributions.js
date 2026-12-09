@@ -3,6 +3,7 @@ const foodLabels = {
     spinner:"Spinner rewards",enrichment:"Enrichment",other:"Other food"
 };
 const killLabels = {
+    revenge:"Revenge",
     outburst:"Outburst",tether_lightning:"Tether lightning",black_hole_projectile:"Black Hole: released projectiles",
     black_hole_decay:"Black Hole: hazard decay",black_hole_capture:"Black Hole: captures",
     shield:"Shield",life_loss_blast:"Life-loss blast",other:"Other kills"
@@ -23,4 +24,13 @@ function distribution(counts,total,labels) {
 }
 
 export const foodDistribution = run => distribution(run.food_sources,run.score,foodLabels);
-export const killDistribution = run => distribution(run.kill_sources,run.enemies_killed,killLabels);
+export const killDistribution = run => {
+    let counts=run.kill_sources;
+    if(counts&&typeof counts==="object"&&!Array.isArray(counts)) {
+        counts={...counts};
+        if((!Number.isSafeInteger(counts.revenge)||counts.revenge<0)&&Number.isSafeInteger(counts.critical_mass))
+            counts.revenge=counts.critical_mass;
+        delete counts.critical_mass;
+    }
+    return distribution(counts,run.enemies_killed,killLabels);
+};

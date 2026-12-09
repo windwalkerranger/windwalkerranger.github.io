@@ -21,3 +21,13 @@ test("Black Hole captures appear as kills without being added again to the recor
     const captures=kills.find(row=>row.key==="black_hole_capture");
     assert.equal(captures.label,"Black Hole: captures");assert.equal(captures.percent,40);
 });
+
+test("Revenge is explicit in new reports, older records remain readable and aliases never double-count",()=>{
+    for(const counts of [{revenge:4},{critical_mass:4},{revenge:4,critical_mass:4}]) {
+        const source={...counts,outburst:6};
+        const kills=killDistribution({enemies_killed:10,kill_sources:source});
+        assert.equal(kills.reduce((sum,row)=>sum+row.count,0),10);
+        assert.deepEqual(kills.find(row=>row.key==="revenge"),{key:"revenge",label:"Revenge",count:4,percent:40});
+        assert.deepEqual(source,{...counts,outburst:6},"Normalizing a historical report does not mutate its source");
+    }
+});
