@@ -1,6 +1,7 @@
 import { ReportsClient, PAGE_SIZE, reportStatus, duration, humanize } from "./reports-client.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 import { foodDistribution, killDistribution } from "./run-distributions.js";
+import { inheritenceUpgrades } from "./inheritence-upgrades.js";
 const client=new ReportsClient({url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY});
 const $=id=>document.getElementById(id);
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"—";
@@ -17,9 +18,22 @@ const groups=[
     ["tunnel_vision","Clear Path",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]],
     ["quality_of_life","Quality of Life",[["socially_dominant","Socially Dominant"],["positive_discrimination","Positive Discrimination"],["no_pressure","No Pressure"],["legal_consultants","Legal Consultants"]]]
 ];
+const combinations=[
+    ["rip_and_tether","Rip and Tether"],["wrath_of_the_nerd","Wrath of the Nerd"],
+    ["pack_mentality","Pack Mentality"],["glorious_anger","Glorious Anger"],["sadistic","Sadistic"],["glee","Glee"],
+    ["passive_aggressive_path","Passive Aggressive (Outburst + Clear Path)"],["blackmail","Blackmail"],
+    ["passive_aggressive_echo","Passive Aggressive (Outburst + Cautious Nature)"],["achiever","Achiever"],
+    ["family_bonds","Family Bonds"],["show_off","Show Off"],["miracle_worker","Miracle Worker"],
+    ["zealous","Zealous"],["vendetta","Vendetta"],["fallback_plans","Fallback Plans"],["favored_child","Favored Child"],
+    ["insurance_policy","Insurance Policy"],["at_peace_with_self","At Peace With Self"],["anger_well_fed","Anger Well Fed"],
+    ["influential_parentage","Influential Parentage"],["tuition","Tuition"],["polyamory","Polyamory"],
+    ["communion","Communion"],["blood_feud","Blood Feud"],["analytical","Analytical"],
+    ["structured_spiritualism","Structured Spiritualism"],["thrash_and_throe","Thrash and Throe"]
+];
+groups.push(...combinations.map(([key,name])=>[key,name,[]]));
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
 function setLoggedIn(yes){$("login").hidden=yes;$("dashboard").hidden=!yes;$("account").hidden=!yes;if(yes)$("account-name").textContent=client.session.user.email;}
-function clearRows(){rows=[];$("runs").replaceChildren();$("result-count").textContent="";$("empty").hidden=true;$("details").close();$("detail-facts").replaceChildren();$("detail-skills").replaceChildren();$("detail-food-sources").replaceChildren();$("detail-kill-sources").replaceChildren();$("detail-captures").textContent="";}
+function clearRows(){rows=[];$("runs").replaceChildren();$("result-count").textContent="";$("empty").hidden=true;$("details").close();$("detail-facts").replaceChildren();$("detail-skills").replaceChildren();$("detail-inheritence").replaceChildren();$("detail-food-sources").replaceChildren();$("detail-kill-sources").replaceChildren();$("detail-captures").textContent="";}
 function renderDistribution(id,items,emptyText){
     const target=$(id);target.replaceChildren();
     if(items===null){target.append(text("p","Source breakdown was not recorded for this older run.","muted"));return;}
@@ -47,9 +61,17 @@ function showDetails(run){
         if(!build[base])continue;
         const card=text("section","","skill");card.append(text("h4",name));
         const ranks=upgrades.filter(([key])=>build[key]>0).map(([key,label])=>label+" "+(["","I","II"][build[key]]||build[key]));
-        card.append(text("p",ranks.length?ranks.join(" · "):"Base power"));skills.append(card);
+        card.append(text("p",ranks.length?ranks.join(" · "):(upgrades.length?"Base power":"Skill combination")));skills.append(card);
     }
     if(!skills.children.length)skills.append(text("p","No skills unlocked yet.","muted"));
+    const inheritence=$("detail-inheritence");inheritence.replaceChildren();
+    const allocations=inheritenceUpgrades(run);
+    if(allocations===null)inheritence.append(text("p","Inheritence upgrades were not recorded for this older run.","muted"));
+    else if(!allocations.length)inheritence.append(text("p","No Inheritence upgrades allocated.","muted"));
+    else for(const upgrade of allocations){
+        const card=text("section","","skill");card.append(text("h4",upgrade.label));
+        card.append(text("p","Rank "+upgrade.rank+(upgrade.bonus?" · "+upgrade.bonus:"")));inheritence.append(card);
+    }
     $("details").showModal();
 }
 function render(){
