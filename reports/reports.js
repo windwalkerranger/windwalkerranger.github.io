@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const date=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"—";
 let page=0,hasNext=false,loadNumber=0,rows=[],playerFilter=null;
 const groups=[
-    ["survivalist","Survivalist",[["sixth_sense","Sixth Sense"],["paranoia","Paranoia"]]],
+    ["survivalist","Cautious Nature",[["sixth_sense","Sixth Sense"],["paranoia","Paranoia"]]],
     ["revenge","Revenge",[["cold_dish_of_revenge","Take It Too Far"],["simmering_anger","Simmering Anger"],["chain_reaction","Collateral (legacy)"]]],
     ["outburst","Outburst",[["outburst_size","Size"],["outburst_buildup","Buildup"]]],
     ["shelter","Shelter",[["shelter_size","Size"],["shelter_twin","Twin"]]],
@@ -14,7 +14,7 @@ const groups=[
     ["focus","Focus",[["stretch","Stretch"],["attention","Attention"]]],
     ["tether","Tether",[["liberation","Liberation"],["plans_within_plans","Plans Within Plans"],["enrichment","Enrichment"]]],
     ["still_water","Still Water",[["run_deep","Run Deep"],["bureaucracy","Bureaucracy"]]],
-    ["tunnel_vision","Tunnel Vision",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]],
+    ["tunnel_vision","Clear Path",[["breathing_room","Breathing Room"],["inner_peace","Inner Peace"]]],
     ["quality_of_life","Quality of Life",[["socially_dominant","Socially Dominant"],["positive_discrimination","Positive Discrimination"],["no_pressure","No Pressure"],["legal_consultants","Legal Consultants"]]]
 ];
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
