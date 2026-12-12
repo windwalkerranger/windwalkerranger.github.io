@@ -1,11 +1,12 @@
 // Stored numbers are purchased ranks, separate from gameplay skill ranks.
+// New length builds report their derived milestone-fracture count separately.
 const upgrades = [
     ["starting_level","Starting level",1,false],["starting_lives","Extra lives",1,false],
     ["outburst_size","Outburst size",3,true],["outburst_recharge","Outburst recharge",3,true],
     ["family_recharge","Family recharge",10,true],["family_size","Family size",3,true],
     ["magnate_pull","Magnate pull speed",3,true],["focus_duration","Focus duration",3,true],
-    ["tether_fractures","Tether fractures",1,false],["live_tethers","Active tethers",1,false],
-    ["zone_appearance","Zone appearance speed",3,true],["zone_size","Capturable zone size",3,true],
+    ["tether_length","Tether length",5,true],["tether_fractures","Tether fractures",1,false],["live_tethers","Active tethers",1,false],
+    ["zone_appearance","Zone appearance speed",3,true],["zone_size","Capturable zone size",3,true],["stillness_time","Required stillness",-3,true],
     ["tunnel_recharge","Clear Path recharge",3,true],["tunnel_width","Clear Path width",3,true],
     ["shield_charges","Shield charges",1,false],["extra_life_reward","Extra-life reward",1,false],
     ["revenge_range","Revenge range",3,true],["revenge_minimum","Revenge minimum volley",1,false],
@@ -23,7 +24,7 @@ export function inheritenceUpgrades(run) {
         if(!Number.isSafeInteger(rank)||rank<=0||rank>10)continue;
         const definition=definitions.get(key);
         rows.push({key,rank,label:definition?.[0]||key.replaceAll("_"," "),
-            bonus:definition?"+"+(rank*definition[1])+(definition[2]?"%":""):null});
+            bonus:definition?(definition[1]>0?"+":"")+(rank*definition[1])+(definition[2]?"%":""):null});
     }
     return rows;
 }

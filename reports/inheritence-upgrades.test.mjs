@@ -26,3 +26,22 @@ test("all twenty paths are displayed, invalid ranks are ignored, and future path
     assert.deepEqual(inheritenceUpgrades({inheritence_upgrades:{starting_level:-1,focus_duration:1.5,zone_size:"3",family_size:11,
         future_path:2}}),[{key:"future_path",label:"future path",rank:2,bonus:null}]);
 });
+
+test("new tether length ranks and milestone fractures display separately while historical fracture records stay valid",()=>{
+    assert.deepEqual(inheritenceUpgrades({inheritence_upgrades:{tether_length:7,tether_fractures:2}}),[
+        {key:"tether_length",label:"Tether length",rank:7,bonus:"+35%"},
+        {key:"tether_fractures",label:"Tether fractures",rank:2,bonus:"+2"}
+    ]);
+    assert.deepEqual(inheritenceUpgrades({inheritence_upgrades:{tether_fractures:3}}),[
+        {key:"tether_fractures",label:"Tether fractures",rank:3,bonus:"+3"}
+    ]);
+});
+
+test("stillness reductions use a minus sign while old zone-size reports retain their historical bonus",()=>{
+    assert.deepEqual(inheritenceUpgrades({inheritence_upgrades:{stillness_time:7,zone_size:0}}),[
+        {key:"stillness_time",label:"Required stillness",rank:7,bonus:"-21%"}
+    ]);
+    assert.deepEqual(inheritenceUpgrades({inheritence_upgrades:{zone_size:10}}),[
+        {key:"zone_size",label:"Capturable zone size",rank:10,bonus:"+30%"}
+    ]);
+});
