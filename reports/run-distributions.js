@@ -23,7 +23,16 @@ function distribution(counts,total,labels) {
     return rows.sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
 }
 
-export const foodDistribution = run => distribution(run.food_sources,run.score,foodLabels);
+export const foodDistribution = run => {
+    const [major,minor,patch]=String(run.game_version||"").replace(/^v/,"").split(".").map(Number);
+    const separateScore=major>0||(major===0&&(minor>47||(minor===47&&patch>=5)));
+    const counts=run.food_sources;
+    let total=run.score;
+    // New scores can include bonus points; source counts still represent real food.
+    if(separateScore&&counts&&typeof counts==="object"&&!Array.isArray(counts))
+        total=Object.values(counts).reduce((sum,count)=>sum+(Number.isSafeInteger(count)&&count>=0?count:0),0);
+    return distribution(counts,total,foodLabels);
+};
 export const killDistribution = run => {
     let counts=run.kill_sources;
     if(counts&&typeof counts==="object"&&!Array.isArray(counts)) {

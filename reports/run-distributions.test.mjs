@@ -31,3 +31,10 @@ test("Revenge is explicit in new reports, older records remain readable and alia
         assert.deepEqual(source,{...counts,outburst:6},"Normalizing a historical report does not mutate its source");
     }
 });
+
+test("score bonuses do not become extra food in current reports",()=>{
+    const run={game_version:"v0.47.5",score:20,food_sources:{normal:7,harvest:3}};
+    assert.deepEqual(foodDistribution(run).map(row=>[row.key,row.count,row.percent]),[["normal",7,70],["harvest",3,30]]);
+    assert.equal(foodDistribution({...run,game_version:"v0.47.4"}).find(row=>row.key==="unattributed").count,10,
+        "Historical report interpretation is preserved");
+});
