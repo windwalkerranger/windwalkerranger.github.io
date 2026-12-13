@@ -57,7 +57,15 @@ function showDetails(run){
     for(const [label,value] of [["Player ID",run.user_id],["Run ID",run.id],["Started",date(run.started_at)],["Finished",date(run.ended_at)],["Last check-in",date(run.updated_at)],["Version",run.game_version],["Difficulty",humanize(run.difficulty)],["Reached","World "+run.world+", wave "+run.wave],["Time survived",duration(run.survived_seconds)],["Score",run.score],["Enemies killed",run.enemies_killed],["Lives remaining",run.lives],["Cause of death",run.death_cause?humanize(run.death_cause):"—"]]){facts.append(text("dt",label),text("dd",String(value)));}
     const skills=$("detail-skills");skills.replaceChildren();
     const build={...run.skills,revenge:run.skills?.revenge??run.skills?.critical_mass??0};
-    for(const [base,name,upgrades] of groups){
+    const [major,minor]=(run.game_version||"").replace(/^v/,"").split(".").map(Number);
+    const reworkedPaths=major>0||(major===0&&minor>=47);
+    for(const [base,name,legacyUpgrades] of groups){
+        let upgrades=legacyUpgrades;
+        if(reworkedPaths){
+            if(base==="magnate")upgrades=[["magnetic","Magnetic"],["legal_consultants","Legal Consultants"]];
+            if(base==="focus")upgrades=[["stretch","Stretch"],["opportunist","Opportunist"]];
+            if(base==="quality_of_life")upgrades=legacyUpgrades.filter(([key])=>key!=="legal_consultants");
+        }
         if(!build[base])continue;
         const card=text("section","","skill");card.append(text("h4",name));
         const ranks=upgrades.filter(([key])=>build[key]>0).map(([key,label])=>label+" "+(["","I","II"][build[key]]||build[key]));
