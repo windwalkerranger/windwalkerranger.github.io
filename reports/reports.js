@@ -65,7 +65,10 @@ function showDetails(run){
         if(reworkedPaths){
             if(base==="magnate")upgrades=[["magnetic","Magnetic"],["legal_consultants","Legal Consultants"]];
             if(base==="focus")upgrades=[["stretch","Stretch"],["opportunist","Opportunist"]];
-            if(base==="quality_of_life")upgrades=legacyUpgrades.filter(([key])=>key!=="legal_consultants");
+            if(base==="quality_of_life"){
+                upgrades=legacyUpgrades.filter(([key])=>key!=="legal_consultants");
+                if(Object.hasOwn(build,"inherited_power"))upgrades=upgrades.map(([key,label])=>key==="socially_dominant"?["inherited_power","Inherited Power"]:[key,label]);
+            }
         }
         if(!build[base])continue;
         const card=text("section","","skill");card.append(text("h4",guiltTripping&&base==="show_off"?"Guilt Tripping":name));

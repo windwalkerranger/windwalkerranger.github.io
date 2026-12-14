@@ -1,7 +1,7 @@
 // Stored numbers are purchased ranks, separate from gameplay skill ranks.
 // New length builds report their derived milestone-fracture count separately.
 const upgrades = [
-    ["starting_level","Starting level",1,false],["starting_lives","Extra lives",1,false],
+    ["starting_level","Starting level",1,false],["revelations","Revelations",1,false],["starting_lives","Extra lives",1,false],
     ["outburst_size","Outburst size",3,true],["outburst_recharge","Outburst recharge",3,true],
     ["family_recharge","Family recharge",10,true],["family_size","Family size",3,true],
     ["magnate_pull","Magnate pull speed",3,true],["focus_duration","Focus duration",3,true],
