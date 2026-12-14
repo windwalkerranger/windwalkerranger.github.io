@@ -22,7 +22,7 @@ const combinations=[
     ["rip_and_tether","Rip and Tether"],["wrath_of_the_nerd","Wrath of the Nerd"],
     ["pack_mentality","Pack Mentality"],["glorious_anger","Glorious Anger"],["sadistic","Sadistic"],["glee","Glee"],
     ["passive_aggressive_path","Passive Aggressive (Outburst + Clear Path)"],["blackmail","Blackmail"],
-    ["passive_aggressive_echo","Passive Aggressive (Outburst + Cautious Nature)"],["achiever","Achiever"],
+    ["passive_aggressive_echo","Mania and Depression (Outburst + Cautious Nature)"],["achiever","Achiever"],
     ["family_bonds","Family Bonds"],["show_off","Show Off"],["miracle_worker","Miracle Worker"],
     ["zealous","Zealous"],["vendetta","Vendetta"],["fallback_plans","Fallback Plans"],["favored_child","Favored Child"],
     ["insurance_policy","Insurance Policy"],["at_peace_with_self","At Peace With Self"],["anger_well_fed","Anger Well Fed"],
