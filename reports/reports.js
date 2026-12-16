@@ -27,7 +27,7 @@ const combinations=[
     ["zealous","Zealous"],["vendetta","Vendetta"],["fallback_plans","Fallback Plans"],["favored_child","Favored Child"],
     ["insurance_policy","Influencer"],["at_peace_with_self","At Peace With Self"],["anger_well_fed","Anger Well Fed"],
     ["influential_parentage","Influential Parentage"],["tuition","At Their Expense"],["polyamory","Polyamory"],
-    ["communion","Communion"],["blood_feud","Blood Feud"],["analytical","Analytical"],
+    ["communion","Communion"],["blood_feud","Showboat"],["analytical","Analytical"],
     ["structured_spiritualism","Structured Spiritualism"],["thrash_and_throe","Thrash and Throe"]
 ];
 groups.push(...combinations.map(([key,name])=>[key,name,[]]));
