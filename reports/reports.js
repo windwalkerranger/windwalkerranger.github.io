@@ -32,7 +32,7 @@ const combinations=[
     ["curated_pleasures","Curated Pleasures"],["for_the_greater_good","For the Greater Good"],["awareness","Awareness"],
     ["sixth_sense_combination","Sixth Sense"],["preemptive_agression","Preemptive Agression"],["anger_management","Anger Management"],
     ["curiosity_well_fed","Curiosity Well Fed"],["traditions","Traditions"],["political_figure","Political Figure"],
-    ["educated_suspicions","Educated Suspicions"],["foresight","Foresight"]
+    ["educated_suspicions","Educated Suspicions"],["foresight","Foresight"],["learn_from_mistakes","Learn From Mistakes"],["open_minded","Open Minded"],["meticulous_casing","Meticulous Casing"],["tithe_collector","Tithe Collector"]
 ];
 groups.push(...combinations.map(([key,name])=>[key,name,[]]));
 function text(tag,value,className){const element=document.createElement(tag);element.textContent=value;if(className)element.className=className;return element;}
