@@ -23,7 +23,10 @@ const upgrades = [
     ["at_peace_with_self","At Peace with Self upgrade rank",1,false],
     ["influential_parentage","Influential Parentage upgrade rank",1,false],
     ["polyamory","Polyamory upgrade rank",1,false],
-    ["showboat","Showboat upgrade rank",1,false]
+    ["showboat","Showboat upgrade rank",1,false],
+    ["structured_spiritualism","Structured Spiritualism upgrade rank",1,false],
+    ["academics","Academics upgrade rank",1,false],
+    ["curated_pleasures","Curated Pleasures upgrade rank",1,false]
 ];
 
 export function inheritenceUpgrades(run) {
