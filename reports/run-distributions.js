@@ -1,6 +1,6 @@
 const foodLabels = {
     normal:"Normal food",harvest:"Harvest",tether:"Tether",maze:"Labyrinth rewards",
-    spinner:"Spinner rewards",enrichment:"Enrichment",other:"Other food",indulgence:"Indulgence"
+    spinner:"Spinner rewards",enrichment:"Enrichment",other:"Other food",indulgence:"Indulgence",dream:"Dreams"
 };
 const killLabels = {
     revenge:"Revenge",

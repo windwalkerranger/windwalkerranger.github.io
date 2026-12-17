@@ -14,7 +14,16 @@ const upgrades = [
     ["rip_and_tether","Rip and Tether upgrade rank",1,false],
     ["pack_mentality","Pack Mentality upgrade rank",1,false],
     ["sadistic","Sadistic upgrade rank",1,false],
-    ["passive_aggressive_path","Passive Aggressive upgrade rank",1,false]
+    ["passive_aggressive_path","Passive Aggressive upgrade rank",1,false],
+    ["mania_and_depression","Mania and Depression upgrade rank",1,false],
+    ["family_bonds","Family Bonds upgrade rank",1,false],
+    ["miracle_worker","Miracle Worker upgrade rank",1,false],
+    ["vendetta","Vendetta upgrade rank",1,false],
+    ["favored_child","Favored Child upgrade rank",1,false],
+    ["at_peace_with_self","At Peace with Self upgrade rank",1,false],
+    ["influential_parentage","Influential Parentage upgrade rank",1,false],
+    ["polyamory","Polyamory upgrade rank",1,false],
+    ["showboat","Showboat upgrade rank",1,false]
 ];
 
 export function inheritenceUpgrades(run) {
