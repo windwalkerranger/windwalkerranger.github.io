@@ -26,7 +26,14 @@ const upgrades = [
     ["showboat","Showboat upgrade rank",1,false],
     ["structured_spiritualism","Structured Spiritualism upgrade rank",1,false],
     ["academics","Academics upgrade rank",1,false],
-    ["curated_pleasures","Curated Pleasures upgrade rank",1,false]
+    ["curated_pleasures","Curated Pleasures upgrade rank",1,false],
+    ["awareness","Awareness upgrade rank",1,false],
+    ["preemptive_agression","Preemptive Aggression upgrade rank",1,false],
+    ["curiosity_well_fed","Curiosity Well Fed upgrade rank",1,false],
+    ["political_figure","Political Figure upgrade rank",1,false],
+    ["foresight","Foresight upgrade rank",1,false],
+    ["open_minded","Open Minded upgrade rank",1,false],
+    ["tithe_collector","Tithe Collector upgrade rank",1,false]
 ];
 
 export function inheritenceUpgrades(run) {
