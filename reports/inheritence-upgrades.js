@@ -10,7 +10,11 @@ const upgrades = [
     ["tunnel_recharge","Clear Path recharge",3,true],["tunnel_width","Clear Path width",3,true],
     ["shield_charges","Shield charges",1,false],["extra_life_reward","Extra-life reward",1,false],
     ["revenge_range","Revenge range",3,true],["revenge_minimum","Revenge minimum volley",1,false],
-    ["survivalist_arc","Cautious Nature arc",3,true],["survivalist_recharge","Cautious Nature recharge",3,true]
+    ["survivalist_arc","Cautious Nature arc",3,true],["survivalist_recharge","Cautious Nature recharge",3,true],
+    ["rip_and_tether","Rip and Tether upgrade rank",1,false],
+    ["pack_mentality","Pack Mentality upgrade rank",1,false],
+    ["sadistic","Sadistic upgrade rank",1,false],
+    ["passive_aggressive_path","Passive Aggressive upgrade rank",1,false]
 ];
 
 export function inheritenceUpgrades(run) {
