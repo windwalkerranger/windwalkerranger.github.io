@@ -10,7 +10,7 @@
     let rows = [];
     const pageSize = 10;
     let currentPage = 0;
-    const difficulties = ["hard", "normal"];
+    const difficulties = ["hard", "normal", "easy"];
     const metrics = ["score", "time", "kills"];
     const orders = ["score.desc,survived_seconds.desc,enemies_killed.desc,player_name.asc",
         "survived_seconds.desc,score.desc,enemies_killed.desc,player_name.asc",
@@ -68,7 +68,7 @@
     }
 
     function recordReport(snapshot) {
-        if (!snapshot || !validName(snapshot.player_name) || !["normal", "hard"].includes(snapshot.difficulty) ||
+        if (!snapshot || !validName(snapshot.player_name) || !["normal", "hard", "easy"].includes(snapshot.difficulty) ||
             !["playing", "died", "victory", "quit"].includes(snapshot.status) || snapshot.world < 1 || snapshot.wave < 1) {
             return Promise.resolve(false);
         }

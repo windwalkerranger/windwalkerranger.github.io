@@ -93,7 +93,7 @@ export class ReportsClient {
     async listRuns(filters = {}, page = 0) {
         page = Number.isSafeInteger(page) && page >= 0 ? page : 0;
         const query = new URLSearchParams({ select: "*", order: "started_at.desc,id.desc", limit: String(PAGE_SIZE + 1), offset: String(page * PAGE_SIZE) });
-        if (["hard", "normal"].includes(filters.difficulty)) query.set("difficulty", "eq." + filters.difficulty);
+        if (["hard", "normal", "easy"].includes(filters.difficulty)) query.set("difficulty", "eq." + filters.difficulty);
         if (["1", "2", "3"].includes(String(filters.world))) query.set("world", "eq." + filters.world);
         if (/^[1-9][0-9]{0,3}$/.test(String(filters.wave || ""))) query.set("wave", "eq." + filters.wave);
         if (filters.version?.trim()) query.set("game_version", "eq." + filters.version.trim());
