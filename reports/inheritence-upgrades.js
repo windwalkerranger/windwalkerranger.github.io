@@ -33,7 +33,29 @@ const upgrades = [
     ["political_figure","Political Figure upgrade rank",1,false],
     ["foresight","Foresight upgrade rank",1,false],
     ["open_minded","Open Minded upgrade rank",1,false],
-    ["tithe_collector","Tithe Collector upgrade rank",1,false]
+    ["tithe_collector","Tithe Collector upgrade rank",1,false],
+    ["wrath_of_the_nerd","Wrath of the Nerd upgrade rank",1,false],
+    ["glorious_anger","Glorious Anger upgrade rank",1,false],
+    ["glee","Glee upgrade rank",1,false],
+    ["temper_tantrum","Temper Tantrum upgrade rank",1,false],
+    ["achiever","Achiever upgrade rank",1,false],
+    ["zealous","Zealous upgrade rank",1,false],
+    ["fallback_plans","Fallback Plans upgrade rank",1,false],
+    ["influencer","Influencer upgrade rank",1,false],
+    ["anger_well_fed","Anger Well Fed upgrade rank",1,false],
+    ["at_their_expense","At Their Expense upgrade rank",1,false],
+    ["communion","Communion upgrade rank",1,false],
+    ["thrash_and_throe","Thrash and Throe upgrade rank",1,false],
+    ["indulgence","Indulgence upgrade rank",1,false],
+    ["for_the_greater_good","For the Greater Good upgrade rank",1,false],
+    ["sixth_sense_combination","Sixth Sense upgrade rank",1,false],
+    ["anger_management","Anger Management upgrade rank",1,false],
+    ["traditions","Traditions upgrade rank",1,false],
+    ["educated_suspicions","Educated Suspicions upgrade rank",1,false],
+    ["meticulous_casing","Meticulous Casing upgrade rank",1,false],
+    ["analytical","Analytical upgrade rank",1,false],
+    ["guilt_tripping","Guilt Tripping upgrade rank",1,false],
+    ["learn_from_mistakes","Learn from Mistakes upgrade rank",1,false]
 ];
 
 export function inheritenceUpgrades(run) {
